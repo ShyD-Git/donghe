@@ -10,16 +10,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -f donghe-vong2-source.zip ]; then
-            echo "::error::Thieu file donghe-vong2-source.zip o goc repo. Hay upload dung 1 file zip source Vong 2 len goc repo donghe."
+          ZIP_FILE="$(ls donghe-vong*-source.zip 2>/dev/null | sort | tail -n 1)"
+          if [ -z "$ZIP_FILE" ]; then
+            echo "::error::Thieu file zip source (donghe-vong*-source.zip) o goc repo donghe."
             exit 1
           fi
+          echo "Zip source: $ZIP_FILE"
           rm -rf _src
           mkdir -p _src
-          unzip -q donghe-vong2-source.zip -d _src
+          unzip -q "$ZIP_FILE" -d _src
           PROJECT_YML="$(find _src -name project.yml -print -quit)"
           if [ -z "$PROJECT_YML" ]; then
-            echo "::error::Khong tim thay project.yml trong donghe-vong2-source.zip. Zip sai hoac thieu source."
+            echo "::error::Khong tim thay project.yml trong zip source. Zip sai hoac thieu source."
             exit 1
           fi
           SRC_DIR="$(dirname "$PROJECT_YML")"
