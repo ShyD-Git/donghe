@@ -1,0 +1,63 @@
+name: Build DoNghe IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip source and find project.yml
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f donghe-vong2-source.zip ]; then
+            echo "::error::Thieu file donghe-vong2-source.zip o goc repo. Hay upload dung 1 file zip source Vong 2 len goc repo donghe."
+            exit 1
+          fi
+          rm -rf _src
+          mkdir -p _src
+          unzip -q donghe-vong2-source.zip -d _src
+          PROJECT_YML="$(find _src -name project.yml -print -quit)"
+          if [ -z "$PROJECT_YML" ]; then
+            echo "::error::Khong tim thay project.yml trong donghe-vong2-source.zip. Zip sai hoac thieu source."
+            exit 1
+          fi
+          SRC_DIR="$(dirname "$PROJECT_YML")"
+          echo "SRC_DIR=$SRC_DIR" >> "$GITHUB_ENV"
+          echo "Source dir: $SRC_DIR"
+          ls -la "$SRC_DIR"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project and build unsigned
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$SRC_DIR"
+          {
+            xcodegen generate
+            xcodebuild -project DoNghe.xcodeproj -scheme DoNghe \
+              -configuration Release -sdk iphoneos \
+              -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          } 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+      - name: Package IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$SRC_DIR"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/DoNghe.app Payload/
+          zip -r "$GITHUB_WORKSPACE/DoNghe.ipa" Payload
+          ls -l "$GITHUB_WORKSPACE/DoNghe.ipa"
+          shasum -a 256 "$GITHUB_WORKSPACE/DoNghe.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DoNghe-ipa
+          path: DoNghe.ipa
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
