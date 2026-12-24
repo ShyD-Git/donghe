@@ -99,6 +99,8 @@ jobs:
                       segs = pg.evaluate("Array.from(document.querySelectorAll('.seg')).map(e=>e.getBoundingClientRect().height)")
                       print(wdt, scheme, 'overflow', overflow, 'segs', len(segs), 'heights', segs[:3])
                       assert overflow <= 0, 'horizontal overflow'
+                      pg.evaluate("document.getElementById('segmentList').scrollIntoView()")
+                      pg.wait_for_timeout(500)
                       pg.screenshot(path=f'cat-nhac-{wdt}-{scheme}.png')
               b.close()
           PY
