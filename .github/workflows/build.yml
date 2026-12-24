@@ -89,7 +89,7 @@ jobs:
                       import wave, struct
                       with wave.open('test.wav','wb') as wf:
                           wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(8000)
-                          wf.writeframes(b'\x00\x00' * 8000 * 210)          
+                          import math,struct as st; wf.writeframes(b''.join(st.pack('<h',int(12000*math.sin(2*math.pi*440*i/8000))) for i in range(8000*210)))          
                       with pg.expect_file_chooser() as fc:
                           pg.click('#pickBtn')
                       fc.value.set_files('test.wav')
