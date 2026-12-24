@@ -74,7 +74,7 @@ jobs:
           unzip -o "$ZIP" -d src >/dev/null
       - name: Playwright WebKit screenshots
         run: |
-          pip3 install playwright >/dev/null 2>&1 || pip install playwright
+          python3 -m pip install playwright
           python3 -m playwright install webkit || true
           python3 - <<'PY'
           from playwright.sync_api import sync_playwright
