@@ -90,7 +90,9 @@ jobs:
                       with wave.open('test.wav','wb') as wf:
                           wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(8000)
                           wf.writeframes(b'\x00\x00' * 8000 * 210)          
-                      pg.set_input_files('input[type=file]', 'test.wav')
+                      with pg.expect_file_chooser() as fc:
+                          pg.click('#pickBtn')
+                      fc.value.set_files('test.wav')
                       pg.wait_for_timeout(3000)
                       pg.wait_for_timeout(800)
                       overflow = pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
