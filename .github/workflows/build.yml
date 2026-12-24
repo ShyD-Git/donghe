@@ -98,6 +98,12 @@ jobs:
                       overflow = pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
                       segs = pg.evaluate("Array.from(document.querySelectorAll('.seg')).map(e=>e.getBoundingClientRect().height)")
                       print(wdt, scheme, 'overflow', overflow, 'segs', len(segs), 'heights', segs[:3])
+                      svg = pg.evaluate("(()=>{let s=document.querySelector('.seg-actions .icon-btn svg');let r=s?s.getBoundingClientRect():null;return r?[r.width,r.height]:null})()")
+                      print('svg', svg)
+                      pg.evaluate("document.querySelector('.seg-actions .icon-btn').click()")
+                      pg.wait_for_timeout(1500)
+                      diag = pg.evaluate("document.getElementById('audioLog')?document.getElementById('audioLog').textContent:''")
+                      print('diag', diag)
                       assert overflow <= 0, 'horizontal overflow'
                       pg.evaluate("document.getElementById('segmentList').scrollIntoView()")
                       pg.wait_for_timeout(500)
